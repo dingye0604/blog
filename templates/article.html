@@ -18,6 +18,9 @@
         </div>
     </header>
 
+    {% if article.cover and not article.content.startswith('![') %}
+    <img class="article-cover" src="{{ article.cover }}" alt="">
+    {% endif %}
     {% if toc %}
     <nav class="article-toc">
         <div class="toc-title">目录</div>

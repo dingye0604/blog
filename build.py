@@ -48,7 +48,9 @@ def get_articles():
         year = rel.parts[0]
         slug = rel.stem
         url = f"{BASE_URL}/{year}/{slug}.html"
+        cover = md_path.with_suffix(".jpg")
         articles.append({
+            "cover": f"{BASE_URL}/{year}/{cover.name}" if cover.is_file() else None,
             "meta": post.metadata,
             "content": post.content,
             "year": year,
