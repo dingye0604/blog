@@ -2,6 +2,7 @@
 """静态站点生成器：读取 content/ 下的 Markdown，生成 output/ 下的 HTML。"""
 
 import os
+import re
 import argparse
 import shutil
 from pathlib import Path
@@ -48,9 +49,13 @@ def get_articles():
         year = rel.parts[0]
         slug = rel.stem
         url = f"{BASE_URL}/{year}/{slug}.html"
-        cover = md_path.with_suffix(".jpg")
+        # Only a standalone image at the start of the post is a cover.
+        first = re.match(r"!\[[^\]\n]*\]\((.+)\)[ \t]*(?:\n|$)", post.content)
+        cover = None
+        if first and (md_path.parent / first[1]).is_file():
+            cover = f"{BASE_URL}/{year}/{first[1]}"
         articles.append({
-            "cover": f"{BASE_URL}/{year}/{cover.name}" if cover.is_file() else None,
+            "cover": cover,
             "meta": post.metadata,
             "content": post.content,
             "year": year,
